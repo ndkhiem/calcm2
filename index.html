@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calcul Mental 70 Questions</title>
+
+<style>
+body{
+    font-family: Arial, sans-serif;
+    margin:10px;
+    background:#f4f6f9;
+}
+
+h1{
+    text-align:center;
+    font-size:20px;
+}
+
+#timer{
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    color:red;
+    margin-bottom:10px;
+}
+
+#progress{
+    text-align:center;
+    margin-bottom:15px;
+    font-weight:bold;
+}
+
+.grid{
+    display:grid;
+    grid-template-columns: repeat(auto-fit,minmax(110px,1fr));
+    gap:8px;
+}
+
+.question{
+    background:white;
+    padding:8px;
+    border-radius:8px;
+    text-align:center;
+    font-size:14px;
+}
+
+input{
+    width:70px;
+    padding:4px;
+    font-size:16px;
+    text-align:center;
+}
+
+.correct{ background:#c8f7c5; }
+.wrong{ background:#f7c5c5; }
+
+button{
+    width:100%;
+    padding:12px;
+    font-size:18px;
+    margin-top:20px;
+    border:none;
+    border-radius:8px;
+    background:#2c3e50;
+    color:white;
+}
+
+.result{
+    text-align:center;
+    font-weight:bold;
+    margin-top:20px;
+    font-size:18px;
+}
+
+.answers{
+    margin-top:20px;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>Test Vitesse Calcul Mental</h1>
+<div id="timer">05:00</div>
+<div id="progress">Complétées : 0 / 70</div>
+
+<div class="grid" id="questions"></div>
+
+<button onclick="submitQuiz()">Terminer</button>
+
+<div class="result" id="result"></div>
+<div class="answers" id="answers"></div>
+
+<script>
+
+let totalQuestions = 70;
+let totalTime = 5 * 60;
+let initialTime = totalTime;
+
+let answers = [];
+let expressions = [];
+
+function randomInt(min,max){
+    return Math.floor(Math.random()*(max-min+1))+min;
+}
+
+function generate(){
+    let container = document.getElementById("questions");
+
+    for(let i=0;i<totalQuestions;i++){
+
+        let a = randomInt(2,12);
+        let b = randomInt(2,12);
+        let ops = ["+","-","×","÷"];
+        let op = ops[randomInt(0,3)];
+        let result;
+
+        if(op==="+") result=a+b;
+
+        if(op==="-"){
+            if(a<b){ let t=a;a=b;b=t; }
+            result=a-b;
+        }
+
+        if(op==="×") result=a*b;
+
+        if(op==="÷"){
+            result=a;
+            a=a*b;
+        }
+
+        answers.push(result);
+        expressions.push(a+" "+op+" "+b);
+
+        let div=document.createElement("div");
+        div.className="question";
+        div.innerHTML=(i+1)+") "+expressions[i]+
+        "<br><input type='number' id='q"+i+"' oninput='updateProgress()'>";
+        container.appendChild(div);
+    }
+}
+
+generate();
+
+function updateProgress(){
+    let count=0;
+    for(let i=0;i<totalQuestions;i++){
+        if(document.getElementById("q"+i).value!=="") count++;
+    }
+    document.getElementById("progress").innerHTML=
+        "Complétées : "+count+" / "+totalQuestions;
+}
+
+let timer=setInterval(function(){
+    let m=Math.floor(totalTime/60);
+    let s=totalTime%60;
+    document.getElementById("timer").innerHTML=
+        (m<10?"0":"")+m+":"+(s<10?"0":"")+s;
+    totalTime--;
+
+    if(totalTime<0){
+        clearInterval(timer);
+        submitQuiz();
+    }
+},1000);
+
+function submitQuiz(){
+    clearInterval(timer);
+    let score=0;
+
+    for(let i=0;i<totalQuestions;i++){
+        let input=document.getElementById("q"+i);
+        if(input.value==answers[i]){
+            score++;
+            input.classList.add("correct");
+        }else{
+            input.classList.add("wrong");
+        }
+        input.disabled=true;
+    }
+
+    let timeUsed=(initialTime-totalTime)/60;
+    if(timeUsed<=0) timeUsed=0.01;
+
+    let speed=(score/timeUsed).toFixed(2);
+
+    document.getElementById("result").innerHTML=
+        "Score : "+score+" / "+totalQuestions+
+        "<br>Temps : "+timeUsed.toFixed(2)+" min"+
+        "<br>Vitesse : "+speed+" bonnes/min";
+
+    let html="<h3>Corrigé :</h3>";
+    for(let i=0;i<totalQuestions;i++){
+        html+=(i+1)+") "+expressions[i]+" = "+answers[i]+"<br>";
+    }
+    document.getElementById("answers").innerHTML=html;
+}
+
+</script>
+
+</body>
+</html>
